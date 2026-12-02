@@ -4,6 +4,25 @@ import { expect } from '@playwright/test';
 import { test } from '../../../../tests/base';
 
 test.describe('gcds-stepper', () => {
+  test('renders after an invalid step is corrected', async ({ page }) => {
+    await page.evaluate(async () => {
+      const stepper = document.createElement('gcds-stepper');
+      stepper.id = 'updated-stepper';
+      stepper.textContent = 'Contact details';
+      stepper.currentStep = 4;
+      stepper.totalSteps = 3;
+      document.body.append(stepper);
+      await stepper.componentOnReady();
+      stepper.currentStep = 2;
+    });
+
+    await expect(
+      page.locator('#updated-stepper').getByRole('heading', {
+        name: /Step 2 of 3.*Contact details/i,
+      }),
+    ).toBeVisible();
+  });
+
   test('renders', async ({ page }) => {
     const element = page.locator('gcds-stepper');
 

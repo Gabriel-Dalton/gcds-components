@@ -1,5 +1,5 @@
 import { Component, Element, Host, Prop, State, Watch, h } from '@stencil/core';
-import { assignLanguage, observerConfig, logError } from '../../utils/utils';
+import { assignLanguage, observerConfig, logError, handleErrors } from '../../utils/utils';
 import i18n from './i18n/i18n';
 
 /**
@@ -25,15 +25,11 @@ export class GcdsStepper {
   @Prop({ mutable: true }) currentStep!: number;
   @Watch('currentStep')
   validateCurrentStep() {
-    if (
+    const invalid =
       this.currentStep <= 0 ||
       isNaN(this.currentStep) ||
-      this.currentStep > this.totalSteps
-    ) {
-      this.errors.push('currentStep');
-    } else if (this.errors.includes('currentStep')) {
-      this.errors.splice(this.errors.indexOf('currentStep'), 1);
-    }
+      this.currentStep > this.totalSteps;
+    handleErrors(this.errors, 'currentStep', !invalid);
   }
 
   /**
@@ -42,15 +38,11 @@ export class GcdsStepper {
   @Prop({ mutable: true }) totalSteps!: number;
   @Watch('totalSteps')
   validateTotalSteps() {
-    if (
+    const invalid =
       this.totalSteps <= 0 ||
       isNaN(this.totalSteps) ||
-      this.totalSteps < this.currentStep
-    ) {
-      this.errors.push('totalSteps');
-    } else if (this.errors.includes('totalSteps')) {
-      this.errors.splice(this.errors.indexOf('totalSteps'), 1);
-    }
+      this.totalSteps < this.currentStep;
+    handleErrors(this.errors, 'totalSteps', !invalid);
   }
 
   /**
@@ -82,11 +74,7 @@ export class GcdsStepper {
   }
 
   private validateChildren() {
-    if (this.el.innerHTML.trim() == '') {
-      this.errors.push('children');
-    } else if (this.errors.includes('children')) {
-      this.errors.splice(this.errors.indexOf('children'), 1);
-    }
+    handleErrors(this.errors, 'children', this.el.innerHTML.trim() !== '');
   }
 
   private validateRequiredProps() {
